@@ -1,0 +1,84 @@
+{% extends "gestao/base.html" %}
+{% block title %}Decidir Movimento{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Decidir Movimento</h1>
+</div>
+
+<div class="confirmation-container">
+    <!-- Detalhes do Movimento -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Detalhes do Movimento</h2>
+        </div>
+        <div class="card-content">
+            <div class="details-list">
+                <div class="detail-item">
+                    <span class="detail-label">Equipamento:</span>
+                    <span class="detail-value font-weight-bold">
+                        <a href="{% url 'gestao:detalhe_equipamento' movimento.equipamento.id %}" class="item-name">
+                            {{ movimento.equipamento.nome }}
+                        </a>
+                    </span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Nº de Série:</span>
+                    <span class="detail-value text-monospace">{{ movimento.equipamento.numero_serie }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Origem:</span>
+                    <span class="detail-value">{{ movimento.origem }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Destino:</span>
+                    <span class="detail-value">{{ movimento.destino }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Data:</span>
+                    <span class="detail-value">{{ movimento.data_criacao|date:"d/m/Y" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ações de Decisão -->
+    <div class="card">
+        <div class="card-content" style="text-align: center; padding: 2rem;">
+            <h3 style="color: var(--primary-color); margin-bottom: 1.5rem;">
+                Confirma a receção deste equipamento?
+            </h3>
+
+            <form method="post" class="decision-form">
+                {% csrf_token %}
+                <div class="action-buttons-grid" style="grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <button type="submit" name="acao" value="aprovar" class="btn btn-success"
+                        style="height: 50px; font-size: 1.1rem;">
+                        Aceitar
+                    </button>
+                    <button type="submit" name="acao" value="rejeitar" class="btn btn-danger"
+                        style="height: 50px; font-size: 1.1rem;">
+                        Rejeitar
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <div class="navigation-footer">
+        <a href="{% url 'gestao:detalhe_equipamento' movimento.equipamento.id %}" class="back-link">
+            Voltar ao Equipamento
+        </a>
+
+        <a href="{% url 'gestao:home' %}" class="back-link">
+            Voltar ao Início
+        </a>
+    </div>
+
+</div>
+{% endblock %}

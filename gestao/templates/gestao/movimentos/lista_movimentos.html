@@ -1,0 +1,258 @@
+{% extends "gestao/base.html" %}
+{% load my_tags %} {% block title %}Movimentos{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Movimentos</h1>
+</div>
+
+<!-- Botão de Novo Movimento sem ID de Equipamento -->
+<div class="admin-actions">
+    <a href="{% url 'gestao:novo_movimento_geral' %}" class="btn btn-primary">
+        + Criar Movimento
+    </a>
+</div>
+
+<!-- Filtros -->
+<div class="card">
+    <form method="get" class="filter-form-grid">
+
+        <!-- Filtro Estado -->
+        <div class="form-group">
+            <label for="estado" class="form-label">Estado</label>
+            <select name="estado" id="estado" class="form-control">
+                <option value="">Todos</option>
+                {% for estado_value, estado_label in estados %}
+                <option value="{{ estado_value }}" {% if request.GET.estado == estado_value %}selected{% endif %}>
+                    {{ estado_label }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Filtro Origem -->
+        <div class="form-group">
+            <label for="origem" class="form-label">Origem</label>
+            <select name="origem" id="origem" class="form-control">
+                <option value="" {% if not request.GET.origem %}selected{% endif %}>
+                    Todas as origens
+                </option>
+
+                <optgroup label="Armazéns">
+                    {% for armazem in armazens %}
+                    {% with aid=armazem.id|stringformat:"s" %}
+                    {% with val="armazem_"|add:aid %}
+                    <option value="{{ val }}" {% if request.GET.origem == val %}selected{% endif %}>
+                        {{ armazem.nome }}
+                    </option>
+                    {% endwith %}
+                    {% endwith %}
+                    {% endfor %}
+                </optgroup>
+
+                <optgroup label="Utilizadores">
+                    {% for user in users %}
+                    {% with uid=user.id|stringformat:"s" %}
+                    {% with val="user_"|add:uid %}
+                    <option value="{{ val }}" {% if request.GET.origem == val %}selected{% endif %}>
+                        {{ user.username }}
+                    </option>
+                    {% endwith %}
+                    {% endwith %}
+                    {% endfor %}
+                </optgroup>
+            </select>
+        </div>
+
+        <!-- Filtro por Destino -->
+        <div class="form-group">
+            <label for="destino" class="form-label">Destino</label>
+            <select name="destino" id="destino" class="form-control">
+                <option value="" {% if not request.GET.destino %}selected{% endif %}>
+                    Todos os destinos
+                </option>
+
+                <optgroup label="Armazéns">
+                    {% for armazem in armazens %}
+                    {% with aid=armazem.id|stringformat:"s" %}
+                    {% with val="armazem_"|add:aid %}
+                    <option value="{{ val }}" {% if request.GET.destino == val %}selected{% endif %}>
+                        {{ armazem.nome }}
+                    </option>
+                    {% endwith %}
+                    {% endwith %}
+                    {% endfor %}
+                </optgroup>
+
+                <optgroup label="Utilizadores">
+                    {% for user in users %}
+                    {% with uid=user.id|stringformat:"s" %}
+                    {% with val="user_"|add:uid %}
+                    <option value="{{ val }}" {% if request.GET.destino == val %}selected{% endif %}>
+                        {{ user.username }}
+                    </option>
+                    {% endwith %}
+                    {% endwith %}
+                    {% endfor %}
+                </optgroup>
+            </select>
+        </div>
+
+        <!-- Filtro por Data -->
+        <div class="form-group date-group-container">
+            <label class="form-label">Data (De - Até)</label>
+            <div class="date-range-group" style="display: flex; gap: 5px;">
+                <input type="date" name="data_inicio" class="form-control" value="{{ request.GET.data_inicio }}"
+                    style="padding: 0.5rem; font-size: 0.9rem;">
+
+                <input type="date" name="data_fim" class="form-control" value="{{ request.GET.data_fim }}"
+                    style="padding: 0.5rem; font-size: 0.9rem;">
+            </div>
+        </div>
+
+        <!-- Botões de ação dos filtros -->
+        <div class="form-actions-inline">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Filtrar</button>
+            <a href="{% url 'gestao:lista_movimentos' %}" class="btn btn-secondary" style="width: 100%;">Limpar</a>
+        </div>
+    </form>
+</div>
+
+<!-- Estatísticas -->
+<div class="card stats-card">
+    <div class="stats-section">
+        <div class="stat-item">
+            <h3>Total</h3>
+            <p class="stat-number">{{ total_movimentos }}</p>
+        </div>
+
+        {% if pendentes > 0 %}
+        <div class="stat-item">
+            <h3>Pendentes</h3>
+            <p class="stat-number">{{ pendentes }}</p>
+        </div>
+        {% endif %}
+
+        {% if aprovados > 0 %}
+        <div class="stat-item">
+            <h3>Aprovados</h3>
+            <p class="stat-number text-success">{{ aprovados }}</p>
+        </div>
+        {% endif %}
+
+        {% if rejeitados > 0 %}
+        <div class="stat-item">
+            <h3>Rejeitados</h3>
+            <p class="stat-number text-danger">{{ rejeitados }}</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Tabela de Movimentos -->
+<div class="table-container">
+    <table class="data-table movement-table">
+        <thead>
+            <tr>
+                <th style="width: 25%;">
+                    <a href="?{% if ordenar_por == 'equipamento' and direcao == 'asc' %}{% param_replace ordenar='equipamento' direcao='desc' page=1 %}{% else %}{% param_replace ordenar='equipamento' direcao='asc' page=1 %}{% endif %}"
+                        style="text-decoration: none; color: inherit; display: block;">
+                        Equipamento
+                        {% if ordenar_por == 'equipamento' %}
+                        {% if direcao == 'asc' %} &#9650; {% else %} &#9660; {% endif %}
+                        {% endif %}
+                    </a>
+                </th>
+
+                <th style="width: 20%;">Origem</th>
+
+                <th style="width: 20%;">Destino</th>
+
+                <th style="width: 15%;">
+                    <a href="?{% if ordenar_por == 'data' and direcao == 'asc' %}{% param_replace ordenar='data' direcao='desc' page=1 %}{% else %}{% param_replace ordenar='data' direcao='asc' page=1 %}{% endif %}"
+                        style="text-decoration: none; color: inherit; display: block;">
+                        Data
+                        {% if ordenar_por == 'data' %}
+                        {% if direcao == 'asc' %} &#9650; {% else %} &#9660; {% endif %}
+                        {% endif %}
+                    </a>
+                </th>
+
+                <th style="width: 10%;">
+                    <a href="?{% if ordenar_por == 'estado' and direcao == 'asc' %}{% param_replace ordenar='estado' direcao='desc' page=1 %}{% else %}{% param_replace ordenar='estado' direcao='asc' page=1 %}{% endif %}"
+                        style="text-decoration: none; color: inherit; display: block;">
+                        Estado
+                        {% if ordenar_por == 'estado' %}
+                        {% if direcao == 'asc' %} &#9650; {% else %} &#9660; {% endif %}
+                        {% endif %}
+                    </a>
+                </th>
+
+                <th style="width: 10%;">Ações</th>
+
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for movimento in movimentos %}
+            <tr>
+                {% include "gestao/includes/_movimento_table_row.html" with movimento=movimento show_actions=user.is_staff %}
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6">
+                    <div class="empty-state">
+                        <p class="empty-text">
+                            {% if request.GET.estado or request.GET.origem or request.GET.destino or request.GET.data_inicio or request.GET.data_fim %}
+                            Não existem movimentos com os filtros aplicados.
+                            {% else %}
+                            Não existem movimentos.
+                            {% endif %}
+                        </p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Paginação -->
+{% if movimentos.has_other_pages %}
+<div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #eee; display: flex; justify-content: center;">
+    <nav class="pagination" style="font-size: 0.8rem;">
+        <ul class="pagination-list" style="display: flex; list-style: none; gap: 5px; padding: 0;">
+
+            {% if movimentos.has_previous %}
+            <li>
+                <a href="?{% param_replace page=movimentos.previous_page_number %}" class="btn-sm btn-secondary"
+                    style="text-decoration: none;">
+                    &lt;
+                </a>
+            </li>
+            {% else %}
+            <li><span class="btn-sm btn-secondary disabled" style="opacity: 0.5;">&lt;</span></li>
+            {% endif %}
+
+            <li style="display: flex; align-items: center; padding: 0 10px;">
+                <span style="font-weight: bold; color: #555;">
+                    {{ movimentos.number }} / {{ movimentos.paginator.num_pages }}
+                </span>
+            </li>
+
+            {% if movimentos.has_next %}
+            <li>
+                <a href="?{% param_replace page=movimentos.next_page_number %}" class="btn-sm btn-secondary"
+                    style="text-decoration: none;">
+                    &gt;
+                </a>
+            </li>
+            {% else %}
+            <li><span class="btn-sm btn-secondary disabled" style="opacity: 0.5;">&gt;</span></li>
+            {% endif %}
+
+        </ul>
+    </nav>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends "gestao/base.html" %}
+{% load my_tags %}
+{% block title %}Pendentes{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Pendentes de Aprovação</h1>
+</div>
+
+<!-- Tabela de Pendentes -->
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>
+                    <a href="?{% if ordenar_por == 'equipamento' and direcao == 'asc' %}{% param_replace ordenar='equipamento' direcao='desc' page=1 %}{% else %}{% param_replace ordenar='equipamento' direcao='asc' page=1 %}{% endif %}"
+                        style="text-decoration: none; color: inherit; display: block;">
+                        Equipamento
+                        {% if ordenar_por == 'equipamento' %}
+                        {% if direcao == 'asc' %} &#9650; {% else %} &#9660; {% endif %}
+                        {% endif %}
+                    </a>
+                </th>
+
+                <th>Origem</th>
+
+                <th>
+                    <a href="?{% if ordenar_por == 'data' and direcao == 'asc' %}{% param_replace ordenar='data' direcao='desc' page=1 %}{% else %}{% param_replace ordenar='data' direcao='asc' page=1 %}{% endif %}"
+                        style="text-decoration: none; color: inherit; display: block;">
+                        Data
+                        {% if ordenar_por == 'data' %}
+                        {% if direcao == 'asc' %} &#9650; {% else %} &#9660; {% endif %}
+                        {% endif %}
+                    </a>
+                </th>
+
+                <th>Estado</th>
+
+                <th>Ação</th>
+            </tr>
+        </thead>
+        
+        <tbody>
+            {% for movimento in movimentos %}
+            <tr>
+                <td>
+                    <div class="item-name">
+                        <a href="{% url 'gestao:detalhe_equipamento' movimento.equipamento.id %}" class="item-name">
+                            {{ movimento.equipamento.nome }}
+                        </a>
+                    </div>
+                    <div class="item-detail">{{ movimento.equipamento.numero_serie }}</div>
+                </td>
+                <td>
+                    <div class="item-detail">
+                        {% if movimento.origem_utilizador %}
+                        <span style="color: var(--secondary-color); font-weight: 500;">
+                            {{ movimento.origem_utilizador.get_full_name|default:movimento.origem_utilizador.username }}
+                        </span>
+                        {% elif movimento.origem_armazem %}
+                        <span style="color: #666;">
+                            {{ movimento.origem_armazem.nome }}
+                        </span>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </div>
+                </td>
+                <td>
+                    <div class="item-detail">{{ movimento.data_criacao|date:"d/m/Y" }}</div>
+                </td>
+                <td>
+                    <span class="status status-{{ movimento.estado_movimento|lower }}">
+                        {{ movimento.get_estado_movimento_display }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{% url 'gestao:decidir_movimento' movimento.id %}" class="btn-sm btn-warning"
+                        title="Aceitar ou Rejeitar este equipamento">
+                        Decidir
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">
+                    <div class="empty-state">
+                        <p class="empty-text">
+                            Não tem equipamentos à espera da sua aprovação.
+                        </p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if movimentos.has_other_pages %}
+<div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #eee; display: flex; justify-content: center;">
+    <nav class="pagination" style="font-size: 0.8rem;">
+        <ul class="pagination-list" style="display: flex; list-style: none; gap: 5px; padding: 0;">
+
+            {% if movimentos.has_previous %}
+            <li>
+                <a href="?{% param_replace page=movimentos.previous_page_number %}" class="btn-sm btn-secondary"
+                    style="text-decoration: none;">
+                    &lt;
+                </a>
+            </li>
+            {% else %}
+            <li><span class="btn-sm btn-secondary disabled" style="opacity: 0.5;">&lt;</span></li>
+            {% endif %}
+
+            <li style="display: flex; align-items: center; padding: 0 10px;">
+                <span style="font-weight: bold; color: #555;">
+                    {{ movimentos.number }} / {{ movimentos.paginator.num_pages }}
+                </span>
+            </li>
+
+            {% if movimentos.has_next %}
+            <li>
+                <a href="?{% param_replace page=movimentos.next_page_number %}" class="btn-sm btn-secondary"
+                    style="text-decoration: none;">
+                    &gt;
+                </a>
+            </li>
+            {% else %}
+            <li><span class="btn-sm btn-secondary disabled" style="opacity: 0.5;">&gt;</span></li>
+            {% endif %}
+
+        </ul>
+    </nav>
+</div>
+{% endif %}
+
+<div class="navigation-footer">
+    <a href="{% url 'gestao:home' %}" class="back-link">
+        Voltar ao Início
+    </a>
+</div>
+{% endblock %}

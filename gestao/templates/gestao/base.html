@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Gestão de Equipamentos{% endblock %}</title>
+
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'gestao/css/style.css' %}">
+
+</head>
+
+<body>
+  {% include "gestao/includes/_header.html" %}
+  {% include "gestao/includes/_messages.html" %}
+
+  <main class="container">
+    {% block content %}
+    {% endblock %}
+  </main>
+</body>
+
+</html>

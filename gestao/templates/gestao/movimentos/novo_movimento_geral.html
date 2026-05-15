@@ -1,0 +1,59 @@
+{% extends "gestao/base.html" %}
+{% block title %}Novo Movimento{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Novo Movimento</h1>
+</div>
+
+<div class="form-container">
+    <div class="card">
+        <form method="post" class="movement-form">
+            {% csrf_token %}
+
+            {% if form.errors %}
+            <div class="alert alert-error">
+                Por favor, corrija os erros abaixo.
+                {% for error in form.non_field_errors %}
+                <div class="error">{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="form-grid">
+                {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}" class="form-label">
+                        {{ field.label }}
+                        {% if field.field.required %}<span class="required">*</span>{% endif %}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                    <small class="help-text">{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% if field.errors %}
+                    <div class="error-list">
+                        {% for error in field.errors %}
+                        <span class="error">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    Criar Movimento
+                </button>
+                <a href="{% url 'gestao:lista_movimentos' %}" class="btn btn-secondary">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

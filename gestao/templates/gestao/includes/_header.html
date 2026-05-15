@@ -1,0 +1,23 @@
+{% load static %}
+<header>
+    <a href="{% url 'gestao:home' %}" class="logo">
+        Gestão de Equipamentos
+    </a>
+    <nav>
+        {% if user.is_authenticated %}
+        {% if user.is_staff %}
+        <a href="{% url 'gestao:gestao_armazem' %}" class="nav-link">Armazém</a>
+        <a href="{% url 'gestao:lista_equipamentos' %}" class="nav-link">Equipamentos</a>
+        <a href="{% url 'gestao:lista_movimentos' %}" class="nav-link">Movimentos</a>
+        {% endif %}
+
+        <span class="user-info">
+            | {{ user.username }} |
+        </span>
+        <form action="{% url 'gestao:logout' %}" method="post" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" class="link-button">Sair</button>
+        </form>
+        {% endif %}
+    </nav>
+</header>

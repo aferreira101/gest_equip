@@ -1,0 +1,149 @@
+{% extends "gestao/base.html" %}
+{% load my_tags %}
+{% block title %}Meus Equipamentos{% endblock %}
+
+{% block content %}
+<div class="page-header page-header-flex">
+    <h1 class="page-title">Meus Equipamentos</h1>
+
+    <form method="get" class="search-simple">
+        <input type="text" name="search" id="search" class="form-control"
+            value="{{ filtros_aplicados.search|default:'' }}" placeholder="Nome, nº série..." style="width: 200px;">
+
+        <button type="submit" class="btn btn-primary">
+            Pesquisar
+        </button>
+
+        {% if search %}
+        <a href="{% url 'gestao:meus_equipamentos' %}" class="btn btn-secondary btn-icon" title="Limpar pesquisa">
+            ✕
+        </a>
+        {% endif %}
+    </form>
+</div>
+
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>
+                    <a href="?{% if ordenar_por == 'nome' and direcao == 'asc' %}{% param_replace ordenar='nome' direcao='desc' page=1 %}{% else %}{% param_replace ordenar='nome' direcao='asc' page=1 %}{% endif %}"
+                        style="text-decoration: none; color: inherit; display: block;">
+                        Equipamento
+                        {% if ordenar_por == 'nome' %}
+                        {% if direcao == 'asc' %} &#9650; {% else %} &#9660; {% endif %}
+                        {% endif %}
+                    </a>
+                </th>
+                <th>
+                    <a href="?{% if ordenar_por == 'data' and direcao == 'asc' %}{% param_replace ordenar='data' direcao='desc' page=1 %}{% else %}{% param_replace ordenar='data' direcao='asc' page=1 %}{% endif %}"
+                        style="text-decoration: none; color: inherit; display: block;">
+                        Data Aquisição
+                        {% if ordenar_por == 'data' %}
+                        {% if direcao == 'asc' %} &#9650; {% else %} &#9660; {% endif %}
+                        {% endif %}
+                    </a>
+                </th>
+
+                <th>
+                    <a href="?{% if ordenar_por == 'estado' and direcao == 'asc' %}{% param_replace ordenar='estado' direcao='desc' page=1 %}{% else %}{% param_replace ordenar='estado' direcao='asc' page=1 %}{% endif %}"
+                        style="text-decoration: none; color: inherit; display: block;">
+                        Estado
+                        {% if ordenar_por == 'estado' %}
+                        {% if direcao == 'asc' %} &#9650; {% else %} &#9660; {% endif %}
+                        {% endif %}
+                    </a>
+                </th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for equipamento in equipamentos %}
+            <tr>
+                <td>
+                    <a href="{% url 'gestao:detalhe_equipamento' equipamento.id %}" class="item-name">
+                        {{ equipamento.nome }}
+                    </a>
+                    <div class="item-detail text-monospace">{{ equipamento.numero_serie }}</div>
+                </td>
+                <td>
+                    <div class="item-detail">
+                        {% if equipamento.data_aquisicao %}
+                        {{ equipamento.data_aquisicao|date:"d/m/Y" }}
+                        {% else %}
+                        <span class="text-muted">-</span>
+                        {% endif %}
+                    </div>
+                </td>
+                <td>
+                    <span class="status status-{{ equipamento.estado_equipamento|lower }}">
+                        {{ equipamento.get_estado_equipamento_display }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{% url 'gestao:detalhe_equipamento' equipamento.id %}" class="btn-sm btn-primary">
+                        Ver Detalhes
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">
+                    <div class="empty-state">
+                        <p class="empty-text">
+                            {% if search %}
+                            Nenhum equipamento encontrado para a pesquisa "{{ search }}".
+                            {% else %}
+                            Atualmente não tem equipamentos sob a sua responsabilidade.
+                            {% endif %}
+                        </p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if equipamentos.has_other_pages %}
+<div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #eee; display: flex; justify-content: center;">
+    <nav class="pagination" style="font-size: 0.8rem;">
+        <ul class="pagination-list" style="display: flex; list-style: none; gap: 5px; padding: 0;">
+
+            {% if equipamentos.has_previous %}
+            <li>
+                <a href="?{% param_replace page=equipamentos.previous_page_number %}" class="btn-sm btn-secondary"
+                    style="text-decoration: none;">
+                    &lt;
+                </a>
+            </li>
+            {% else %}
+            <li><span class="btn-sm btn-secondary disabled" style="opacity: 0.5;">&lt;</span></li>
+            {% endif %}
+
+            <li style="display: flex; align-items: center; padding: 0 10px;">
+                <span style="font-weight: bold; color: #555;">
+                    {{ equipamentos.number }} / {{ equipamentos.paginator.num_pages }}
+                </span>
+            </li>
+
+            {% if equipamentos.has_next %}
+            <li>
+                <a href="?{% param_replace page=equipamentos.next_page_number %}" class="btn-sm btn-secondary"
+                    style="text-decoration: none;">
+                    &gt;
+                </a>
+            </li>
+            {% else %}
+            <li><span class="btn-sm btn-secondary disabled" style="opacity: 0.5;">&gt;</span></li>
+            {% endif %}
+
+        </ul>
+    </nav>
+</div>
+{% endif %}
+<div class="navigation-footer">
+    <a href="{% url 'gestao:home' %}" class="back-link">
+        Voltar ao Início
+    </a>
+</div>
+{% endblock %}

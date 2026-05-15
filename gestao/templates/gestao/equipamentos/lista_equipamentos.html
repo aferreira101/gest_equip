@@ -1,0 +1,225 @@
+{% extends "gestao/base.html" %}
+{% load my_tags %} {% block title %}Equipamentos{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Equipamentos</h1>
+</div>
+
+<!-- Botão Adicionar Equipamento -->
+<div class="admin-actions">
+    <a href="{% url 'gestao:novo_equipamento' %}" class="btn btn-primary">
+        + Novo Equipamento
+    </a>
+</div>
+
+<!-- Filtros -->
+<div class="card">
+    <form method="get" class="filter-form-grid">
+
+        <!-- Filtro Pesquisa -->
+        <div class="form-group">
+            <label for="search" class="form-label">Pesquisar</label>
+            <input type="text" name="search" id="search" class="form-control"
+                value="{{ filtros_aplicados.search|default:'' }}" placeholder="Nome, nº série...">
+        </div>
+
+        <!-- Filtro Categoria -->
+        <div class="form-group">
+            <label for="categoria" class="form-label">Categoria</label>
+            <select name="categoria" id="categoria" class="form-control">
+                <option value="">Todas</option>
+                {% for categoria in categorias %}
+                <option value="{{ categoria.id }}" {% if filtros_aplicados.categoria == categoria.id|stringformat:"s" %}
+                    selected {% endif %}>
+                    {{ categoria.nome }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Filtro Estado -->
+        <div class="form-group">
+            <label for="estado" class="form-label">Estado</label>
+            <select name="estado" id="estado" class="form-control">
+                <option value="">Todos</option>
+                {% for estado_value, estado_label in estados %}
+                <option value="{{ estado_value }}" {% if filtros_aplicados.estado == estado_value %}selected{% endif %}>
+                    {{ estado_label }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Filtro  Responsável -->
+        <div class="form-group">
+            <label for="responsavel" class="form-label">Responsável</label>
+            <select name="responsavel" id="responsavel" class="form-control">
+                <option value="">Todos</option>
+                <optgroup label="Utilizadores">
+                    {% for user in utilizadores_com_equipamentos %}
+                    <option value="user_{{ user.id }}"
+                    {% if filtros_aplicados.responsavel == "user_"|add:user.id|stringformat:"s" %} selected{% endif %}>
+                        {{ user.get_full_name|default:user.username }}
+                    </option>
+                    {% endfor %}
+                </optgroup>
+                <optgroup label="Armazéns">
+                    {% for armazem in armazens %}
+                    <option value="armazem_{{ armazem.id }}"
+                    {% if filtros_aplicados.responsavel == "armazem_"|add:armazem.id|stringformat:"s" %} selected{% endif %}>
+                        {{ armazem.nome }}
+                    </option>
+                    {% endfor %}
+                </optgroup>
+            </select>
+        </div>
+
+        <!-- Filtro Data de Aquisição -->
+        <div class="form-group">
+            <label class="form-label">Data Aquisição (De - Até)</label>
+            <div class="date-range-group" style="display: flex; gap: 5px;">
+                <input type="date" name="data_aquisicao_inicio" class="form-control"
+                    value="{{ filtros_aplicados.data_aquisicao_inicio|default:'' }}"
+                    style="flex: 1; padding: 0.5rem; font-size: 0.9rem;">
+
+                <input type="date" name="data_aquisicao_fim" class="form-control"
+                    value="{{ filtros_aplicados.data_aquisicao_fim|default:'' }}"
+                    style="flex: 1; padding: 0.5rem; font-size: 0.9rem;">
+            </div>
+        </div>
+
+        <!-- Botões de ação dos filtros -->
+        <div class="form-actions-inline">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Filtrar</button>
+            <a href="{% url 'gestao:lista_equipamentos' %}" class="btn btn-secondary" style="width: 100%;">Limpar</a>
+        </div>
+    </form>
+</div>
+
+<!-- Estatísticas -->
+<div class="card stats-card">
+    <div class="stats-section">
+        <div class="stat-item">
+            <h3>Total</h3>
+            <p class="stat-number">{{ total_equipamentos }}</p>
+        </div>
+        {% if disponiveis > 0 %}
+        <div class="stat-item">
+            <h3>Disponíveis</h3>
+            <p class="stat-number text-success">{{ disponiveis }}</p>
+        </div>
+        {% endif %}
+        {% if em_uso > 0 %}
+        <div class="stat-item">
+            <h3>Em Uso</h3>
+            <p class="stat-number text-primary">{{ em_uso }}</p>
+        </div>
+        {% endif %}
+        {% if manutencao > 0 %}
+        <div class="stat-item">
+            <h3>Manutenção</h3>
+            <p class="stat-number text-warning">{{ manutencao }}</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Tabela de Equipamentos -->
+<div class="table-container">
+    <table class="data-table equipment-table">
+        <thead>
+            <tr>
+                <th style="width: 30%;">
+                    <a href="?{% if ordenar_por == 'nome' and direcao == 'asc' %}{% param_replace ordenar='nome' direcao='desc' page=1 %}{% else %}{% param_replace ordenar='nome' direcao='asc' page=1 %}{% endif %}"
+                        style="text-decoration: none; color: inherit; display: block;">
+                        Equipamento
+                        {% if ordenar_por == 'nome' %}
+                        {% if direcao == 'asc' %} &#9650; {% else %} &#9660; {% endif %}
+                        {% endif %}
+                    </a>
+                </th>
+
+                <th style="width: 30%;">
+                    <a href="?{% if ordenar_por == 'responsavel' and direcao == 'asc' %}{% param_replace ordenar='responsavel' direcao='desc' page=1 %}{% else %}{% param_replace ordenar='responsavel' direcao='asc' page=1 %}{% endif %}"
+                        style="text-decoration: none; color: inherit; display: block;">
+                        Responsável Atual
+                        {% if ordenar_por == 'responsavel' %}
+                        {% if direcao == 'asc' %} &#9650; {% else %} &#9660; {% endif %}
+                        {% endif %}
+                    </a>
+                </th>
+
+                <th style="width: 20%;">
+                    <a href="?{% if ordenar_por == 'estado' and direcao == 'asc' %}{% param_replace ordenar='estado' direcao='desc' page=1 %}{% else %}{% param_replace ordenar='estado' direcao='asc' page=1 %}{% endif %}"
+                        style="text-decoration: none; color: inherit; display: block;">
+                        Estado
+                        {% if ordenar_por == 'estado' %}
+                        {% if direcao == 'asc' %} &#9650; {% else %} &#9660; {% endif %}
+                        {% endif %}
+                    </a>
+                </th>
+
+                <th style="width: 20%;">Ações</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for equipamento in equipamentos %}
+            <tr>
+                {% include "gestao/includes/_equipamento_table_row.html" with equipamento=equipamento show_actions=user.is_staff %}
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">
+                    <div class="empty-state">
+                        <p class="empty-text">
+                            Não foram encontrados equipamentos. Tente ajustar os filtros.
+                        </p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Paginação -->
+{% if equipamentos.has_other_pages %}
+<div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #eee; display: flex; justify-content: center;">
+    <nav class="pagination" style="font-size: 0.8rem;">
+        <ul class="pagination-list" style="display: flex; list-style: none; gap: 5px; padding: 0;">
+
+            {% if equipamentos.has_previous %}
+            <li>
+                <a href="?{% param_replace page=equipamentos.previous_page_number %}" class="btn-sm btn-secondary"
+                    style="text-decoration: none;">
+                    &lt;
+                </a>
+            </li>
+            {% else %}
+            <li><span class="btn-sm btn-secondary disabled" style="opacity: 0.5;">&lt;</span></li>
+            {% endif %}
+
+            <li style="display: flex; align-items: center; padding: 0 10px;">
+                <span style="font-weight: bold; color: #555;">
+                    {{ equipamentos.number }} / {{ equipamentos.paginator.num_pages }}
+                </span>
+            </li>
+
+            {% if equipamentos.has_next %}
+            <li>
+                <a href="?{% param_replace page=equipamentos.next_page_number %}" class="btn-sm btn-secondary"
+                    style="text-decoration: none;">
+                    &gt;
+                </a>
+            </li>
+            {% else %}
+            <li><span class="btn-sm btn-secondary disabled" style="opacity: 0.5;">&gt;</span></li>
+            {% endif %}
+
+        </ul>
+    </nav>
+</div>
+{% endif %}
+{% endblock %}

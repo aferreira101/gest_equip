@@ -1,0 +1,89 @@
+{% extends "gestao/base.html" %}
+{% block title %}Histórico de Movimentos - {{ equipamento.nome }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Histórico de Movimentos</h1>
+    <p class="page-subtitle">{{ equipamento.nome }} ({{ equipamento.numero_serie }})</p>
+</div>
+
+<!-- Botão de Novo Movimento com ID de Equipamento -->
+<div class="admin-actions">
+    <a href="{% url 'gestao:novo_movimento' equipamento.id %}" class="btn btn-primary">
+        + Criar Movimento
+    </a>
+</div>
+
+<!-- Tabela de Movimentos -->
+<div class="table-container">
+    <table class="data-table history-table">
+        <thead>
+            <tr>
+                <th>Data criação</th>
+                <th>Origem</th>
+                <th>Destino</th>
+                <th>Data</th>
+                <th>Estado</th>
+
+            </tr>
+        </thead>
+        <tbody>
+            {% for movimento in movimentos %}
+            <tr>
+                <td>
+                    <div class="item-detail">{{ movimento.data_criacao|date:"d/m/Y" }}</div>
+                </td>
+                <td>
+                    <div class="item-detail">
+                        {% if movimento.origem_armazem %}
+                        {{ movimento.origem_armazem.nome }}
+                        {% else %}
+                        {{ movimento.origem_utilizador.username }}
+                        {% endif %}
+                    </div>
+                </td>
+                <td>
+                    <div class="item-detail">
+                        {% if movimento.destino_armazem %}
+                        {{ movimento.destino_armazem.nome }}
+                        {% else %}
+                        {{ movimento.destino_utilizador.username }}
+                        {% endif %}
+                    </div>
+                </td>
+                <td>
+                    <div class="item-detail">{{ movimento.data_aprovacao|date:"d/m/Y" }}</div>
+                </td>
+                <td>
+                    {% if movimento.estado_movimento == 'pendente' %}
+                    <a href="{% url 'gestao:decidir_movimento' movimento.id %}"
+                        class="status status-{{ movimento.estado_movimento|lower }}" style="text-decoration: none;">
+                        {{ movimento.get_estado_movimento_display }}
+                    </a>
+                    {% else %}
+                    <span class="status status-{{ movimento.estado_movimento|lower }}">
+                        {{ movimento.get_estado_movimento_display }}
+                    </span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">
+                    <div class="empty-state">
+                        <p class="empty-text">
+                            Não existem movimentos para este equipamento.</p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="navigation-footer">
+    <a href="{% url 'gestao:detalhe_equipamento' equipamento.id %}" class="back-link">
+        Voltar ao Equipamento
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+<td>
+    <div class="item-name">
+        <a href="{% url 'gestao:detalhe_equipamento' equipamento.id %}" class="item-name">
+            {{ equipamento.nome }}
+        </a>
+    </div>
+    <div class="item-detail" style="font-family: monospace;">
+        {{ equipamento.numero_serie }}
+    </div>
+</td>
+<td>
+    <div class="item-detail">
+        {% if equipamento.resp_utilizador %}
+        <span style="color: var(--secondary-color); font-weight: 500;">
+            {{ equipamento.resp_utilizador.get_full_name|default:equipamento.resp_utilizador.username }}
+        </span>
+        {% elif equipamento.resp_armazem %}
+        <span style="color: #666;">
+            {{ equipamento.resp_armazem.nome }}
+        </span>
+        {% else %}
+        <span class="text-muted">-</span>
+        {% endif %}
+    </div>
+</td>
+<td>
+    <span class="status status-{{ equipamento.estado_equipamento|lower }}">
+        {{ equipamento.get_estado_equipamento_display }}
+    </span>
+</td>
+<td>
+    <div class="action-buttons" style="justify-content: flex-start;">
+        {% if show_actions and user.is_staff %}
+        <a href="{% url 'gestao:editar_equipamento' equipamento.id %}" class="btn btn-primary"
+            style="height: 32px; padding: 0 0.8rem; font-size: 0.8rem;" title="Editar detalhes">
+            Editar
+        </a>
+
+        {% if equipamento.pode_ser_movimentado %}
+        <a href="{% url 'gestao:novo_movimento' equipamento.id %}" class="btn btn-secondary"
+            style="height: 32px; padding: 0 0.8rem; font-size: 0.8rem;" title="Criar novo movimento">
+            Mover
+        </a>
+        {% endif %}
+        {% else %}
+        <a href="{% url 'gestao:detalhe_equipamento' equipamento.id %}" class="back-link"
+            style="height: 32px; padding: 0 0.8rem; font-size: 0.8rem; border-width: 1px;">
+            Ver
+        </a>
+        {% endif %}
+    </div>
+</td>

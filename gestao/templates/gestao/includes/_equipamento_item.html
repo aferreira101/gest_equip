@@ -1,0 +1,39 @@
+{% comment %}
+Template para mostrar um item de equipamento em listas.
+Contexto requerido:
+- equipamento: objeto Equipamento com categoria/resp_armazem/resp_utilizador carregados
+- show_actions: boolean (opcional) - se deve mostrar botões de ação
+{% endcomment %}
+
+<div class="item-info">
+    <a href="{% url 'gestao:detalhe_equipamento' equipamento.id %}" class="item-name">
+        {{ equipamento.nome }}
+    </a>
+    <span class="item-detail">NS: {{ equipamento.numero_serie }}</span>
+    {% if equipamento.categoria %}
+    <span class="item-detail">{{ equipamento.categoria.nome }}</span>
+    {% endif %}
+</div>
+
+<div class="item-meta">
+    <span class="status status-{{ equipamento.estado_equipamento|lower }}">
+        {{ equipamento.get_estado_equipamento_display }}
+    </span>
+
+    {% if equipamento.resp_utilizador %}
+    <span class="item-detail">Resp: {{ equipamento.resp_utilizador.username }}</span>
+    {% elif equipamento.resp_armazem %}
+    <span class="item-detail">Local: {{ equipamento.resp_armazem.nome }}</span>
+    {% endif %}
+</div>
+
+{% if show_actions and user.is_staff %}
+<div class="action-buttons">
+    <a href="{% url 'gestao:editar_equipamento' equipamento.id %}" class="btn btn-primary">
+        Editar
+    </a>
+    <a href="{% url 'gestao:novo_movimento' equipamento.id %}" class="btn btn-secondary">
+        Mover
+    </a>
+</div>
+{% endif %}

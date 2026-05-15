@@ -1,0 +1,62 @@
+{% extends "gestao/base.html" %}
+{% block title %}Editar Equipamento - {{ equipamento.nome }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Editar Equipamento</h1>
+    <p class="page-subtitle">{{ equipamento.nome }} ({{ equipamento.numero_serie }})</p>
+</div>
+
+<div class="form-container">
+    <div class="card">
+        <form method="post" class="equipment-form">
+            {% csrf_token %}
+
+            {% if form.errors %}
+            <div class="alert alert-error">
+                Corrija os erros abaixo.
+            </div>
+            {% endif %}
+
+            <div class="form-grid">
+                {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}" class="form-label">
+                        {{ field.label }}
+                        {% if field.field.required %}<span class="required">*</span>{% endif %}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                    <small class="help-text">{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% if field.errors %}
+                    <div class="error-list">
+                        {% for error in field.errors %}
+                        <span class="error">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    Guardar Alterações
+                </button>
+                <a href="{% url 'gestao:detalhe_equipamento' equipamento.id %}" class="btn btn-secondary">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="navigation-footer">
+    <a href="{% url 'gestao:detalhe_equipamento' equipamento.id %}" class="back-link">
+        Voltar aos Detalhes do Equipamento
+    </a>
+</div>
+{% endblock %}

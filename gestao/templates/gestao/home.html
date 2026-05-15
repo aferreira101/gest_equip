@@ -1,0 +1,82 @@
+{% extends "gestao/base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="welcome-section">
+    <h1 class="welcome-title">
+        Bem-vindo, <span class="user-name">{{ user.first_name|default:user.username }}</span>!
+    </h1>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Equipamentos para o Utilizador -->
+    <div class="card dashboard-card">
+        <div class="card-header">
+            <a href="{% url 'gestao:lista_pendentes' %}" class="card-title-link">
+                <h2 class="card-title">A Receber</h2>
+            </a>
+            <span class="card-count">{{ pedidos_para_utilizador.count }}</span>
+        </div>
+        <div class="card-content">
+            {% if pedidos_para_utilizador %}
+            <ul class="item-list">
+                {% for movimento in pedidos_para_utilizador %}
+                <li class="list-item">
+                    <div class="item-info">
+                        <a href="{% url 'gestao:detalhe_equipamento' movimento.equipamento.id %}" class="item-name">
+                            {{ movimento.equipamento.nome }}</a>
+                        <span class="item-detail">Série: {{ movimento.equipamento.numero_serie }}</span>
+                        <span class="item-detail">Origem: {{ movimento.origem }} </span>
+                    </div>
+                    <div class="action-buttons">
+                        <a href="{% url 'gestao:decidir_movimento' movimento.id %}"
+                            class="status status-{{ movimento.estado_movimento|lower }}" style="text-decoration: none;">
+                            {{ movimento.get_estado_movimento_display }}
+                        </a>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-text">Não existem pendentes para aprovação</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+
+    <!-- Equipamentos em Posse -->
+    <div class=" card dashboard-card">
+        <div class="card-header">
+            <a href="{% url 'gestao:meus_equipamentos' %}" class="card-title-link">
+                <h2 class="card-title">Meus Equipamentos</h2>
+            </a>
+            <span class="card-count">{{ equipamentos_em_posse.count }}</span>
+        </div>
+        <div class="card-content">
+            {% if equipamentos_em_posse %}
+            <ul class="item-list">
+                {% for equipamento in equipamentos_em_posse %}
+                <li class="list-item">
+                    <div class="item-info">
+                        <a href="{% url 'gestao:detalhe_equipamento' equipamento.id %}" class="item-name">
+                            {{ equipamento.nome }}
+                        </a>
+                        <span class="item-detail">Série: {{ equipamento.numero_serie }}</span>
+                    </div>
+                    <span class="status status-{{ equipamento.estado_equipamento|lower }}">
+                        {{ equipamento.get_estado_equipamento_display }}
+                    </span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-text">Sem equipamentos atribuídos</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

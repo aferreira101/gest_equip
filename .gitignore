@@ -1,0 +1,50 @@
+# --- Windows ---
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# --- Python ---
+# Ficheiros compilados
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Ambientes virtuais (muito importante)
+venv/
+env/
+ENV/
+.venv/
+
+# Variáveis de ambiente / Segredos
+.env
+
+# Distribuição / Pacotes
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Testes e Coverage
+.tox/
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Logs e Bases de dados locais
+*.log
+*.sqlite3
+
+# --- Editores ---
+.vscode/
+.idea/

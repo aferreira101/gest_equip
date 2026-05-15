@@ -1,0 +1,134 @@
+{% extends "gestao/base.html" %}
+
+{% block title %}Gestão Armazém{% endblock %}
+
+{% block content %}
+<div class="welcome-section">
+    <h1 class="welcome-title">
+        Gestão de Armazém
+    </h1>
+</div>
+
+<div class="admin-actions">
+    <a href="{% url 'gestao:novo_equipamento' %}" class="btn btn-primary">
+        + Registar Novo Equipamento
+    </a>
+</div>
+
+<div class="dashboard-grid">
+
+    <div class="card dashboard-card">
+        <div class="card-header">
+            <a href="{% url 'gestao:lista_devolucoes_armazem' %}" class="card-title-link">
+                <h2 class="card-title">Devoluções a Validar</h2>
+            </a>
+            <span class="card-count">{{ devolucoes_pendentes|length }}</span>
+        </div>
+        <div class="card-content">
+            {% if devolucoes_pendentes %}
+            <ul class="item-list">
+                {% for movimento in devolucoes_pendentes %}
+                <li class="list-item">
+                    <div class="item-info">
+                        <a href="{% url 'gestao:detalhe_equipamento' movimento.equipamento.id %}" class="item-name">
+                            {{ movimento.equipamento.nome }}
+                        </a>
+                        <span class="item-detail">{{ movimento.equipamento.numero_serie }}</span>
+                        <span class="item-detail text-warning">
+                            De: <strong>{{ movimento.origem_utilizador.get_full_name|default:movimento.origem_utilizador.username }}</strong>
+                        </span>
+                    </div>
+                    <div class="action-buttons">
+                        <a href="{% url 'gestao:decidir_movimento' movimento.id %}" class="btn-sm btn-warning">
+                            Analisar
+                        </a>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-text">Não há devoluções pendentes.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card dashboard-card">
+        <div class="card-header">
+            <a href="{% url 'gestao:lista_equipamentos' %}" class="card-title-link">
+                <h2 class="card-title">Stock em Armazém</h2>
+            </a>
+            <span class="card-count">{{ equipamentos_em_stock.paginator.count }}</span>
+        </div>
+
+        <div class="card-content">
+            {% if equipamentos_em_stock %}
+            <ul class="item-list">
+                {% for equipamento in equipamentos_em_stock %}
+                <li class="list-item">
+                    <div class="item-info">
+                        <a href="{% url 'gestao:detalhe_equipamento' equipamento.id %}" class="item-name">
+                            {{ equipamento.nome }}
+                        </a>
+                        <span class="item-detail">{{ equipamento.numero_serie }}</span>
+                        <span class="item-detail">{{ equipamento.categoria.nome|default:"-" }}</span>
+                    </div>
+
+                    <div class="item-meta" style="align-items: flex-end;">
+                        <span class="status status-{{ equipamento.estado_equipamento|lower }}">
+                            {{ equipamento.get_estado_equipamento_display }}
+                        </span>
+                        <a href="{% url 'gestao:editar_equipamento' equipamento.id %}"
+                            style="font-size: 0.8rem; color: #666; text-decoration: none; margin-top: 5px;">
+                            Editar
+                        </a>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+
+            {% if equipamentos_em_stock.has_other_pages %}
+            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #eee; display: flex; justify-content: center;">
+                <nav class="pagination" style="font-size: 0.8rem;">
+                    <ul class="pagination-list" style="display: flex; list-style: none; gap: 5px; padding: 0;">
+                        
+                        {% if equipamentos_em_stock.has_previous %}
+                        <li>
+                            <a href="?page={{ equipamentos_em_stock.previous_page_number }}" class="btn-sm btn-secondary" style="text-decoration: none;">
+                                &lt;
+                            </a>
+                        </li>
+                        {% else %}
+                        <li><span class="btn-sm btn-secondary disabled" style="opacity: 0.5;">&lt;</span></li>
+                        {% endif %}
+
+                        <li style="display: flex; align-items: center; padding: 0 10px;">
+                            <span style="font-weight: bold; color: #555;">
+                                {{ equipamentos_em_stock.number }} / {{ equipamentos_em_stock.paginator.num_pages }}
+                            </span>
+                        </li>
+
+                        {% if equipamentos_em_stock.has_next %}
+                        <li>
+                            <a href="?page={{ equipamentos_em_stock.next_page_number }}" class="btn-sm btn-secondary" style="text-decoration: none;">
+                                &gt;
+                            </a>
+                        </li>
+                        {% else %}
+                        <li><span class="btn-sm btn-secondary disabled" style="opacity: 0.5;">&gt;</span></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-text">Armazém vazio.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

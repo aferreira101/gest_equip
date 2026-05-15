@@ -1,0 +1,48 @@
+{% extends "gestao/base.html" %}
+{% block title %}Sessão Terminada{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1 class="auth-title">Sessão Terminada</h1>
+        </div>
+
+        <div class="logout-content">
+            <p class="logout-message">A sua sessão foi terminada com sucesso. Está a ser redirecionado para a página de
+                login.</p>
+
+            <div class="logout-progress">
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <span class="progress-text">Redirecionando em <span id="countdown">3</span> segundos...</span>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'gestao:login' %}" class="btn btn-primary">
+                    Ir para Login Imediatamente
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<meta http-equiv="refresh" content="3;url={% url 'gestao:login' %}">
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        let countdown = 3;
+        const countdownElement = document.getElementById('countdown');
+
+        const countdownInterval = setInterval(function () {
+            countdown--;
+            countdownElement.textContent = countdown;
+
+            if (countdown <= 0) {
+                clearInterval(countdownInterval);
+            }
+        }, 1000);
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,62 @@
+<td>
+    <div class="item-name">
+        <a href="{% url 'gestao:detalhe_equipamento' movimento.equipamento.id %}" class="item-name">
+            {{ movimento.equipamento.nome }}
+        </a>
+    </div>
+    <div class="item-detail" style="font-family: monospace;">{{ movimento.equipamento.numero_serie }}</div>
+</td>
+<td>
+    <div class="item-detail">
+        {% if movimento.origem_utilizador %}
+        <span style="color: var(--secondary-color); font-weight: 500;">
+            {{ movimento.origem_utilizador.get_full_name|default:movimento.origem_utilizador.username }}
+        </span>
+        {% elif movimento.origem_armazem %}
+        <span style="color: #666;">
+            {{ movimento.origem_armazem.nome }}
+        </span>
+        {% else %}
+        -
+        {% endif %}
+    </div>
+</td>
+<td>
+    <div class="item-detail">
+        {% if movimento.destino_utilizador %}
+        <span style="color: var(--secondary-color); font-weight: 500;">
+            {{ movimento.destino_utilizador.get_full_name|default:movimento.destino_utilizador.username }}
+        </span>
+        {% elif movimento.destino_armazem %}
+        <span style="color: #666;">
+            {{ movimento.destino_armazem.nome }}
+        </span>
+        {% else %}
+        -
+        {% endif %}
+    </div>
+</td>
+<td>
+    <div class="item-detail">{{ movimento.data_criacao|date:"d/m/Y" }}</div>
+</td>
+<td>
+    <span class="status status-{{ movimento.estado_movimento|lower }}">
+        {{ movimento.get_estado_movimento_display }}
+    </span>
+</td>
+{% if show_actions and user.is_staff %}
+<td>
+    <div class="action-buttons">
+        {% if movimento.estado_movimento == 'pendente' %}
+        <a href="{% url 'gestao:decidir_movimento' movimento.id %}" class="btn-sm btn-warning"
+            title="Decidir sobre este movimento">
+            Decidir
+        </a>
+        {% else %}
+        <span class="text-muted" style="font-size: 0.85rem; padding: 0 0.5rem;">
+            Concluído
+        </span>
+        {% endif %}
+    </div>
+</td>
+{% endif %}

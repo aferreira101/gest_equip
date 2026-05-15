@@ -1,0 +1,41 @@
+{% comment %}
+Template para mostrar um item de movimento em listas.
+Contexto requerido:
+- movimento: objeto Movimento com equipamento/origem_*/destino_* carregados
+- show_actions: boolean (opcional) - se deve mostrar botões de ação
+{% endcomment %}
+
+<div class="item-info">
+    <a href="{% url 'gestao:detalhe_equipamento' movimento.equipamento.id %}" class="item-name">
+        {{ movimento.equipamento.nome }}
+    </a>
+    <span class="item-detail">NS: {{ movimento.equipamento.numero_serie }}</span>
+
+    <div class="movimento-details">
+        <span class="item-detail">De: {{ movimento.origem }}</span>
+        <span class="item-detail">Para: {{ movimento.destino }}</span>
+        <span class="item-detail">{{ movimento.data_criacao|date:"d/m/Y" }}</span>
+    </div>
+</div>
+
+<div class="item-meta">
+    <span class="status status-{{ movimento.estado_movimento }}">
+        {{ movimento.get_estado_movimento_display }}
+    </span>
+
+    {% if movimento.data_aprovacao %}
+    <span class="item-detail">Aprovado: {{ movimento.data_aprovacao|date:"d/m/Y" }}</span>
+    {% endif %}
+</div>
+
+{% if show_actions %}
+<div class="action-buttons">
+    {% if movimento.estado_movimento == 'pendente' %}
+    {% if movimento.destino_utilizador == user or movimento.destino_armazem and user.is_staff %}
+    <a href="{% url 'gestao:decidir_movimento' movimento.id %}" class="btn btn-primary">
+        Decidir
+    </a>
+    {% endif %}
+    {% endif %}
+</div>
+{% endif %}

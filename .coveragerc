@@ -1,0 +1,16 @@
+[run]
+source = gestao
+omit =
+    */migrations/*
+    */tests/*
+    */tests.py
+    */admin.py
+    */apps.py
+    */__init__.py
+    manage.py
+    gest_equip/wsgi.py
+    gest_equip/asgi.py
+
+[report]
+show_missing = True
+skip_empty = True
