@@ -214,7 +214,7 @@ Before deploying to production:
 ## Contributing
 
 When making changes:
-s
+
 - Follow Django best practices
 - Add tests for new features
 - Update migrations for model changes
